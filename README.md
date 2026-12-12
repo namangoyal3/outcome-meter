@@ -41,6 +41,10 @@ run ──▶ rule ──▶ record ──▶ meter event ──▶ invoice line
 
 The chain is the trust mechanism: editing one record breaks verification at that exact index, and the page says so.
 
+## Demo
+
+The four-minute walkthrough, recorded from the fixture build: the recording goes here.
+
 ## What we use from Stripe
 
 | Surface | Why |
