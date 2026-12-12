@@ -134,3 +134,5 @@ docs/                 PRD + tech spec, demo script, matrix
 - **Claims need evidence.** Every Stripe parameter in the docs was read in current documentation, with the URL and the date next to it.
 
 > Licensed under [MIT](LICENSE). Sandbox only: no live payments, no production keys, test data throughout.
+
+The browser-only [buyer walkthrough](docs/BUYER-WALKTHROUGH.md) is available at `/buyer/walkthrough` in the Node server and Worker. The owner-only Stripe Test version is packaged separately.
