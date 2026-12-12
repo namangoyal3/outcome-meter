@@ -8,6 +8,7 @@ import { evaluate, RULE_ID, RULE_VERSION } from "./lib/rule.mjs";
 import { getStripe } from "./lib/stripe.mjs";
 import { ulid, sha256, safeEqual, excerpt } from "./lib/util.mjs";
 import { makeEvidenceToken, checkEvidenceToken } from "./lib/token.mjs";
+import { buyerWalkthrough } from "./lib/buyer-walkthrough.mjs";
 import * as views from "./lib/views.mjs";
 import { MATRIX } from "./lib/matrix.mjs";
 import { teamSnapshot, queryRecords, ruleInfo, auditLog, stripeView } from "./lib/admin.mjs";
@@ -118,6 +119,8 @@ async function auditWithKey(key, { maxInvoices = 20 } = {}) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const p = url.pathname;
+  const walkthrough = buyerWalkthrough(p, req.method);
+  if (walkthrough) { res.writeHead(walkthrough.status, walkthrough.headers); return res.end(walkthrough.body); }
   try {
     if (p === "/favicon.ico") return send(res, 204, "");
 
@@ -145,7 +148,7 @@ const server = http.createServer(async (req, res) => {
         const tok = makeEvidenceToken(r.id);
         return { ...r, evidenceUrl: `/evidence/${encodeURIComponent(r.id)}?t=${tok.t}&e=${tok.e}` };
       });
-      return send(res, 200, views.invoicePage({ preview, records: recs }));
+      return send(res, 200, views.invoicePage({ preview, records: recs, mode: process.env.STRIPE_MODE }));
     }
 
     if (req.method === "GET" && p.startsWith("/evidence/")) {

@@ -1,0 +1,1 @@
+{"type":"module","private":true,"scripts":{"dev":"node scripts/preview.mjs","test":"node --test scripts/runtime.test.mjs"}}

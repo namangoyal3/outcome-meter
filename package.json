@@ -11,7 +11,8 @@
     "seed": "node scripts/seed.mjs",
     "verify": "node scripts/verify.mjs",
     "tamper": "node scripts/tamper.mjs",
-    "test": "node test/tests.mjs",
-    "gen-matrix": "node scripts/gen-matrix.mjs"
+    "test": "node test/tests.mjs && node scripts/gen-buyer-walkthrough.mjs --check && node --test test/buyer-walkthrough.test.mjs test/stripe-sandbox.test.mjs test/stripe-worker.test.mjs demos/buyer/private/scripts/runtime.test.mjs",
+    "gen-matrix": "node scripts/gen-matrix.mjs",
+    "gen:buyer": "node scripts/gen-buyer-walkthrough.mjs"
   }
 }

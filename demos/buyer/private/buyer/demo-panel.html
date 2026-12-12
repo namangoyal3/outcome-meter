@@ -1,0 +1,12 @@
+<details class="drill" open><summary>Inspect ticket and billing evidence</summary>
+<div class="columns">
+<section class="stage" aria-labelledby="chat-title"><div class="stage-head"><div><h2 id="chat-title">Raise a ticket</h2><p>Generate a synthetic test request</p></div></div>
+<div class="bubble"><b>Support</b><p>What can we help you with?</p></div>
+<form id="chat"><label for="message">Your test message</label><textarea required id="message" minlength="8" maxlength="320">My test order was refunded. Can you check the status?</textarea><button id="raise">Raise demo ticket </button></form><p id="chatState" class="fine">No ticket created yet. Use synthetic details only.</p></section>
+<section class="stage" aria-labelledby="timeline-title"><div class="stage-head"><div><h2 id="timeline-title">Follow the ticket</h2><p>Internal ticket simulator</p></div></div>
+<div class="ticket"><span id="ticketStatus" class="pill">Awaiting ticket</span><h3 id="ticketKey">No ticket yet</h3><p id="ticketHelp">Ticket status and timestamps are generated as you use the simulator.</p><a id="jiraLink" hidden target="_blank" rel="noreferrer">Open external ticket</a></div>
+<ol id="timeline"></ol><div class="actions"><button id="refresh" class="secondary" disabled>Refresh status</button><button id="start" class="secondary" disabled>Start review</button><button id="resolve" class="secondary" disabled>Resolve demo ticket</button></div><p class="fine">Simulated resolution. No refund or real customer action occurred.</p></section>
+<section class="stage" aria-labelledby="billing-title"><div class="stage-head"><div><h2 id="billing-title">Check the bill</h2><p>Matched Stripe Test invoice line</p></div></div>
+<div id="comparison" class="comparison"><b>Waiting for evidence</b><p>Create the ticket first, then check for its matching Stripe line.</p></div>
+<div class="actions"><button id="stageInvoice" class="secondary" hidden disabled>Stage $4 test draft</button><button id="compare" class="secondary" disabled>Check Stripe invoice</button><a id="stripeLink" hidden target="_blank" rel="noreferrer">Open in Stripe</a></div><p class="fine">This app never sends or pays invoices.</p></section>
+</div></details><p id="connection" class="notice" role="status">Checking test connections…</p>

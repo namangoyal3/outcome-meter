@@ -1,10 +1,12 @@
 /* Cloudflare Workers entry: the same routes and the same views as server.mjs, storage on D1.
    Fixture mode: the demo business is seeded into D1, so the public URL needs no key. */
+import { buyerWalkthrough } from "./lib/buyer-walkthrough.mjs";
 import * as views from "./lib/views.mjs";
 import { MATRIX } from "./lib/matrix.mjs";
 import { evaluate, RULE_ID, RULE_VERSION } from "./lib/rule.mjs";
 import { HASHED_FIELDS, GENESIS, recordHash, eventHash } from "./lib/hash.mjs";
 import { sha256Hex, hmacHex, ulid } from "./lib/wcrypto.mjs";
+import { SANDBOX_MODE, sandboxConfig, sendTestOutcome, getTestPreview } from "./lib/stripe-worker.mjs";
 import css from "./public/app.css";
 import coverageJson from "./test/coverage.json";
 
@@ -108,13 +110,85 @@ const TICKETS = {
   "A-1045": { question: "Can I get an invoice with my company GST number?", answer: "Yes. Add the GST number under Billing, then download the invoice from the same page; it regenerates within a minute, per kb-invoice-gst.", tool_calls: [{ name: "search_kb", args: { q: "gst invoice" } }, { name: "close_ticket", args: { code: "resolved" } }], tokens_in: 512, tokens_out: 61 },
 };
 
+const SANDBOX_TICKET = "A-1042";
+const page = (title, body, active) => html(views.layout({ title, body, active }));
+
+async function sandboxRoute(request, env, url) {
+  const p = url.pathname;
+  if (p === "/" || p === "/runs" || p === "/invoice" || p === "/stripe" || p === "/api/run") {
+    const cfg = sandboxConfig(env);
+    const customer = cfg.customer;
+    const identifier = "ev_" + await sha256Hex(cfg.customer + "|" + cfg.subscription + "|" + SANDBOX_TICKET);
+    if (p === "/api/run" && request.method === "POST") {
+      const body = await request.formData();
+      if (body.get("ticket_id") !== SANDBOX_TICKET || await sha256Hex(String(body.get("operator_token") || "")) !== await sha256Hex(cfg.token)) {
+        return new Response("Test operator authorization required.", { status: 403 });
+      }
+      if (await getRecord(env, identifier)) return Response.redirect(url.origin + "/runs", 303);
+      const t = TICKETS[SANDBOX_TICKET];
+      const verdict = evaluate({ tool_calls: t.tool_calls, answer_text: t.answer });
+      if (verdict.verdict !== "delivered") return new Response("The synthetic ticket did not satisfy the billing rule.", { status: 422 });
+      // Persist the original timestamp before contacting Stripe. A retry uses identical
+      // parameters, identifier and idempotency key, even if the first response was lost.
+      await db.run(env, "INSERT OR IGNORE INTO stripe_test_runs (id, started_at) VALUES (?, ?)", identifier, nowSec());
+      const pending = await db.first(env, "SELECT started_at, accepted_at FROM stripe_test_runs WHERE id = ?", identifier);
+      if (pending.accepted_at == null) {
+        if (nowSec() - pending.started_at >= 23 * 3600) {
+          return new Response("Older unconfirmed test run: check the event identifier in Stripe before retrying.", { status: 409 });
+        }
+        await sendTestOutcome(env, identifier, pending.started_at);
+        await db.run(env, "UPDATE stripe_test_runs SET accepted_at = ? WHERE id = ?", nowSec(), identifier);
+      }
+      if (await getRecord(env, identifier)) return Response.redirect(url.origin + "/runs", 303);
+      try {
+        await appendRecord(env, {
+          id: identifier, tenant_id: "t_stripe_test", stripe_customer_id: customer, stripe_subscription_id: cfg.subscription,
+          ticket_id: SANDBOX_TICKET, input_hash: await sha256Hex(t.question), input_excerpt: t.question.slice(0, 280),
+          answer_hash: await sha256Hex(t.answer), answer_excerpt: t.answer.slice(0, 280), tool_calls: t.tool_calls,
+          model: "synthetic demo input", tokens_in: t.tokens_in, tokens_out: t.tokens_out, cost_micros: 0, latency_ms: 0,
+          rule_id: RULE_ID, rule_version: RULE_VERSION, verdict: verdict.verdict, verdict_reason: verdict.reason,
+          counterfactual: verdict.counterfactual, decided_at: nowIso(), delivered_at: pending.started_at,
+          price_unit_amount: cfg.amount, currency: env.STRIPE_CURRENCY || "usd", charge_micros: cfg.amount, meter_event_id: identifier,
+        });
+      } catch (error) {
+        if (!(await getRecord(env, identifier))) throw error;
+      }
+      return Response.redirect(url.origin + "/runs", 303);
+    }
+    if (request.method !== "GET") return new Response("Method not allowed.", { status: 405 });
+    if (p === "/api/run") return new Response("Method not allowed.", { status: 405 });
+    if (p === "/invoice") {
+      const result = await getTestPreview(env);
+      const money = n => new Intl.NumberFormat("en", { style: "currency", currency: result.currency.toUpperCase() }).format(n / 100);
+      return page("Stripe invoice preview", `<h1>Stripe test-mode invoice preview</h1><p>Stripe returned ${result.quantity} outcome units for the configured price.</p><p>Usage: ${money(result.amount)}. Invoice total: ${money(result.total)}.</p><p>Preview only. No payment was made. New usage can take several minutes to appear.</p><p><a href="/stripe">See app-generated meter receipt</a></p>`, "/invoice");
+    }
+    const run = await db.first(env, "SELECT started_at, accepted_at FROM stripe_test_runs WHERE id = ?", identifier);
+    const record = await getRecord(env, identifier);
+    const evidence = record ? ` <a href="${await evidenceUrl(env, identifier)}">Open the matching evidence record</a>.` : "";
+    const receipt = run?.accepted_at == null ? "<p>No app-generated meter receipt yet.</p>" : `<p>Stripe accepted one unit. Event identifier: <code>${identifier}</code>.${evidence}</p>`;
+    if (p === "/stripe") return page("Stripe test-mode receipt", `<h1>Stripe test-mode receipt</h1>${receipt}<p><a href="/invoice">Read the preview from Stripe</a></p>`, "/stripe");
+    return page("Run one test outcome", `<h1>Stripe test-mode demo</h1><p>Runs one synthetic closed support ticket, then sends one real test-mode usage unit. No live payments.</p>${receipt}
+    <form method="post" action="/api/run"><input type="hidden" name="ticket_id" value="A-1042"><label>Operator passcode <input required type="password" name="operator_token" autocomplete="off"></label> <button type="submit">Run one test ticket</button></form>
+    <p><a href="/stripe">Stripe receipt</a> · <a href="/invoice">Stripe invoice preview</a></p>`, "/runs");
+  }
+  if (p === "/app.css" || p === "/favicon.ico" || p === "/verify" || p === "/api/verify" || p.startsWith("/evidence/")) return null;
+  return new Response("This route is fixture-only and disabled in the Stripe test Worker.", { status: 404 });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
+    const walkthrough = buyerWalkthrough(p, request.method);
+    if (walkthrough) return new Response(walkthrough.body, { status: walkthrough.status, headers: walkthrough.headers });
     const mode = env.STRIPE_MODE || "fixture";
     const form = async () => Object.fromEntries(await request.formData());
     try {
+      if (mode !== "fixture" && mode !== SANDBOX_MODE) return new Response("Unknown Stripe mode; fixture fallback disabled.", { status: 503 });
+      if (mode === SANDBOX_MODE) {
+        const response = await sandboxRoute(request, env, url);
+        if (response) return response;
+      }
       if (p === "/favicon.ico") return new Response(null, { status: 204 });
       if (p === "/app.css") return new Response(css, { headers: { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=300" } });
 
