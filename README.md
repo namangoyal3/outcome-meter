@@ -13,20 +13,29 @@ Stripe Make it Count · Bengaluru · **Usage-based track**: *every AI charge get
 
 ## Screenshots
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="assets/audit.png" alt="Audit: the door. 53 of 128 charges have no record behind them, $3,975 of $9,600."><br><b>Audit</b>: the door. 53 of 128 charges have no record behind them, $3,975 of $9,600.</td>
-<td width="50%" valign="top"><img src="assets/invoice.png" alt="Invoice: every line expands to the records behind it."><br><b>Invoice</b>: every line expands to the records behind it.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="assets/evidence.png" alt="Evidence: one charge, fully explained, no account needed."><br><b>Evidence</b>: one charge, fully explained, no account needed.</td>
-<td width="50%" valign="top"><img src="assets/verify.png" alt="Verify: the chain, block by block, green when intact."><br><b>Verify</b>: the chain, block by block, green when intact.</td>
-</tr>
-<tr>
-<td width="50%" valign="top"><img src="assets/admin.png" alt="Team: the team console, coverage, disputes and the rule that decided."><br><b>Team</b>: the team console, coverage, disputes and the rule that decided.</td>
-<td width="50%" valign="top"><img src="assets/stripe.png" alt="Stripe: what we send Stripe and what comes back."><br><b>Stripe</b>: what we send Stripe and what comes back.</td>
-</tr>
-</table>
+<img src="assets/audit.png" width="820" alt="Audit: the door. 53 of 128 charges have no record behind them, $3,975 of $9,600.">
+
+**Audit**: the door. 53 of 128 charges have no record behind them, $3,975 of $9,600.
+
+<img src="assets/invoice.png" width="820" alt="Invoice: every line expands to the records behind it.">
+
+**Invoice**: every line expands to the records behind it.
+
+<img src="assets/evidence.png" width="820" alt="Evidence: one charge, fully explained, no account needed.">
+
+**Evidence**: one charge, fully explained, no account needed.
+
+<img src="assets/verify.png" width="820" alt="Verify: the chain, block by block, green when intact.">
+
+**Verify**: the chain, block by block, green when intact.
+
+<img src="assets/admin.png" width="820" alt="Team: the team console, coverage, disputes and the rule that decided.">
+
+**Team**: the team console, coverage, disputes and the rule that decided.
+
+<img src="assets/stripe.png" width="820" alt="Stripe: what we send Stripe and what comes back.">
+
+**Stripe**: what we send Stripe and what comes back.
 
 ## The problem, measured
 
