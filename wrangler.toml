@@ -1,0 +1,22 @@
+# Cloudflare Workers deployment for outcome-meter.
+# The same routes, the same views; the storage layer swaps node:sqlite for D1.
+name = "outcome-meter"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "outcome-meter"
+database_id = "TO_FILL_AFTER_wrangler_d1_create"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.css"]
+fallthrough = true
+
+[vars]
+STRIPE_MODE = "fixture"
