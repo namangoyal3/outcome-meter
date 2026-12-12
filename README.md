@@ -11,6 +11,35 @@ Stripe Make it Count · Bengaluru · **Usage-based track**: *every AI charge get
 
 ## ▶ Just want to run it? → **`npm start`** (one command, no key, no database server)
 
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="assets/audit.png" alt="Audit: the door. 53 of 128 charges have no record behind them, $3,975 of $9,600."></td>
+<td width="50%"><img src="assets/invoice.png" alt="Invoice: every line expands to the records behind it."></td>
+</tr>
+<tr>
+<td><b>Audit</b>: the door. 53 of 128 charges have no record behind them, $3,975 of $9,600.</td>
+<td><b>Invoice</b>: every line expands to the records behind it.</td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/evidence.png" alt="Evidence: one charge, fully explained, no account needed."></td>
+<td width="50%"><img src="assets/verify.png" alt="Verify: the chain, block by block, green when intact."></td>
+</tr>
+<tr>
+<td><b>Evidence</b>: one charge, fully explained, no account needed.</td>
+<td><b>Verify</b>: the chain, block by block, green when intact.</td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/admin.png" alt="Team: the team console, coverage, disputes and the rule that decided."></td>
+<td width="50%"><img src="assets/stripe.png" alt="Stripe: what we send Stripe and what comes back."></td>
+</tr>
+<tr>
+<td><b>Team</b>: the team console, coverage, disputes and the rule that decided.</td>
+<td><b>Stripe</b>: what we send Stripe and what comes back.</td>
+</tr>
+</table>
+
 ## The problem, measured
 
 | Fact | Number | Source |
